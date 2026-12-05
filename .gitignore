@@ -1,0 +1,10 @@
+
+# secrets & build output
+node_modules/
+.next/
+.env
+.env*.local
+*firebase-adminsdk*.json
+__pycache__/
+.gradle/
+local.properties
