@@ -95,9 +95,8 @@ python -m venv .venv
 # source .venv/bin/activate     # macOS / Linux
 
 pip install -r requirements.txt
-pip install tensorflow pyserial  # used by main.py, not yet in requirements.txt
 
-# create .env (see below), then:
+cp .env.example .env            # then fill in your keys
 uvicorn main:app --reload --port 8000
 ```
 
