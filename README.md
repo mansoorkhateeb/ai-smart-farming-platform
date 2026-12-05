@@ -1,522 +1,178 @@
-# 🌾 AgriSmart AI
+# 🌾 AgriSmart AI — Smart Farming Platform
 
-> An AI-powered smart farming platform that helps farmers make data-driven decisions to optimize agricultural operations.
+> AI-powered precision agriculture: detect crop diseases from leaf photos, predict irrigation needs from live soil sensors, and see your whole field as an interactive 3D grid.
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.2-black?logo=next.js)](https://nextjs.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi)](https://fastapi.tiangolo.com/)
-[![Python](https://img.shields.io/badge/Python-3.8+-3776AB?logo=python)](https://www.python.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?logo=typescript)](https://www.typescriptlang.org/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+AgriSmart AI helps farmers make data-driven decisions. Upload leaf or drone images and the platform identifies diseases grid-by-grid with treatment and dosage advice; plug in an Arduino soil-moisture sensor and an XGBoost model predicts how much to irrigate; everything comes together in a 3D farm visualisation — available in **English and Kannada (ಕನ್ನಡ)**.
 
-## ✨ Key Benefits
-
-- 💧 **30% Water Savings** - Smart irrigation optimization
-- 🌱 **25% Yield Increase** - AI-powered recommendations
-- ⚡ **50% Labor Reduction** - Automation & insights
-- 🌍 Supports 10K+ farms globally
-
----
-
-## 📋 Table of Contents
-
-- [Overview](#overview)
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Project Structure](#project-structure)
-- [Getting Started](#getting-started)
-- [API Documentation](#api-documentation)
-- [Environment Configuration](#environment-configuration)
-- [Deployment](#deployment)
-- [Contributing](#contributing)
-- [License](#license)
+<p align="left">
+  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16-black?logo=next.js">
+  <img alt="React Three Fiber" src="https://img.shields.io/badge/3D-React%20Three%20Fiber-000000?logo=three.js">
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white">
+  <img alt="TensorFlow" src="https://img.shields.io/badge/TensorFlow-EfficientNetB1-FF6F00?logo=tensorflow&logoColor=white">
+  <img alt="XGBoost" src="https://img.shields.io/badge/XGBoost-irrigation-337AB7">
+  <img alt="Gemini" src="https://img.shields.io/badge/Google-Gemini%20Vision-8E75B2?logo=googlegemini&logoColor=white">
+  <img alt="Supabase" src="https://img.shields.io/badge/Supabase-Postgres-3FCF8E?logo=supabase&logoColor=white">
+</p>
 
 ---
 
-## 🎯 Overview
+## ✨ Features
 
-AgriSmart AI combines computer vision, machine learning, and interactive 3D visualizations to deliver actionable farming insights. The platform analyzes field conditions, detects crop diseases, and provides precise recommendations for irrigation, fertilization, and pest control.
+| | Module | How it works |
+|---|---|---|
+| 🐛 | **Pest & disease detection** | Leaf images classified by an **EfficientNetB1** CNN (15 plant/disease classes) and **Gemini Vision**, which also returns remedies with dosage and application method |
+| 💧 | **Smart irrigation** | Arduino soil-moisture readings + weather → **XGBoost** model predicts irrigation in mm/day |
+| 🦗 | **Pest-risk model** | Brown planthopper (BPH) risk model trained on Karnataka field data |
+| 🌱 | **Fertilizer analysis** | Soil/crop image analysis with NPK recommendations |
+| 🚁 | **Drone analysis** | Bulk upload of grid imagery (with client-side compression) for field-wide scans |
+| 📊 | **Field quality** | Per-grid health assessment combining disease, irrigation, fertilizer and pesticide needs |
+| 🗺️ | **3D farm visualisation** | Instanced 3D grid of the farm coloured by health, built with React Three Fiber |
+| 🌐 | **Bilingual UI** | English and Kannada, with an onboarding flow to configure your farm |
 
-### Core Capabilities
+## 🏗️ Architecture
 
-| Feature | Description | AI Technology |
-|---------|-------------|---------------|
-| **💧 Smart Irrigation** | AI-driven water management based on weather, soil moisture, and crop needs | XGBoost + Gemini Vision |
-| **🌱 Fertilizer Analysis** | Soil image analysis with NPK recommendations | Gemini Vision + Custom Algorithms |
-| **🐛 Pest Detection** | Real-time pest and disease identification with treatments | Gemini Vision + EfficientNetB1 (97% accuracy) |
-| **🚁 Drone Analysis** | Bulk grid imagery upload for field-wide analysis | Backend API + Grid Processing |
-| **📊 Field Quality** | Comprehensive field health assessments | Advanced Analytics |
-| **🗺️ 3D Farm Visualization** | Interactive 3D grid visualization with real-time data | React Three Fiber |
-
----
-
-## 🚀 Features
-
-### User Experience
-- ✅ **Multi-language Support** - English and Kannada (ಕನ್ನಡ)
-- ✅ **Dark Theme** - Professional agricultural interface
-- ✅ **Responsive Design** - Mobile, tablet, and desktop optimized
-- ✅ **Offline-First** - Works without backend using local storage
-- ✅ **Smooth Animations** - Framer Motion powered transitions
-- ✅ **Progressive Web App** - Install as native app
-
-### AI-Powered Insights
-- 🤖 Google Gemini Vision API for image analysis
-- 📈 XGBoost models for irrigation predictions
-- 🧠 EfficientNetB1 for disease classification (15 types, 97% accuracy)
-- 🔬 Real-time sensor data integration (Arduino/IoT)
-- 📊 Historical data analysis and trend visualization
-
-### Data Management
-- Grid-wise disease detection results
-- Farm insights (fertilizer, irrigation, pesticide needs)
-- Sensor data from IoT devices
-- Remedial measures with dosage recommendations
-- User preferences and farm configuration persistence
-
----
+```mermaid
+flowchart LR
+    subgraph Field
+      A[Arduino soil sensor] -- serial --> B
+    end
+    subgraph Backend [FastAPI backend :8000]
+      B[Sensor reader] --> X[XGBoost<br/>irrigation model]
+      R[/api/farms routes/] --> G[Gemini Vision<br/>disease + remedy]
+      R --> E[EfficientNetB1<br/>leaf classifier]
+    end
+    F[Next.js frontend :3000] -- REST --> R
+    F -- REST --> X
+    R --> S[(Supabase<br/>DB + Storage)]
+```
 
 ## 🛠️ Tech Stack
 
-### Frontend (`hackolympics-frontend`)
+**Frontend (`hackolympics-frontend/`)** — Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Framer Motion, React Three Fiber + Drei (Three.js), Zustand, Axios, browser-image-compression
 
-**Core Framework**
-- **Next.js 16.2.2** - Full-stack React framework with App Router
-- **React 19.2.4** - Modern UI library
-- **TypeScript 5** - Type-safe development
-
-**UI & Styling**
-- **Tailwind CSS 4** - Utility-first CSS framework
-- **Framer Motion 11.0.0** - Animation library
-- **PostCSS 4** - CSS transformation
-
-**3D Visualization**
-- **React Three Fiber 9.5.0** - React renderer for Three.js
-- **React Three Drei 10.7.7** - Helpers and abstractions
-- **Three.js 0.183.2** - 3D graphics library
-
-**State Management**
-- **Zustand 5.0.12** - Lightweight state management
-- **Axios 1.14.0** - HTTP client
-
-**Utilities**
-- browser-image-compression, uuid
-
-### Backend (`hackolympics-backend`)
-
-**Framework**
-- **FastAPI 0.115.0** - Modern Python web framework
-- **Uvicorn 0.30.6** - ASGI server
-
-**AI & Machine Learning**
-- **Google Generative AI 0.8.3** - Gemini Vision API
-- **scikit-learn 1.5.1** - ML algorithms
-- **XGBoost 2.1.1** - Gradient boosting
-- **TensorFlow** - Deep learning framework
-
-**Database & Storage**
-- **Supabase 2.5.1** - PostgreSQL + Cloud storage
-- **Pandas 2.2.2** - Data manipulation
-- **NumPy 1.26.4** - Numerical computing
-
-**Image Processing**
-- **Pillow 10.4.0** - Image processing
-- **OpenCV** - Computer vision
-
-**Hardware Integration**
-- **PySerial** - Arduino/sensor communication
-
----
+**Backend (`hackolympics-backend/`)** — FastAPI, Uvicorn, TensorFlow/Keras, XGBoost, scikit-learn, pandas, Google Generative AI (Gemini), Supabase, PySerial, Pillow
 
 ## 📁 Project Structure
 
 ```
-hackolympic/
-├── hackolympics-frontend/          # Next.js Frontend
-│   ├── src/
-│   │   ├── app/                    # Next.js App Router
-│   │   │   ├── dashboard/          # Dashboard routes
-│   │   │   │   ├── irrigation/     # Smart irrigation
-│   │   │   │   ├── fertilizer/     # Fertilizer analysis
-│   │   │   │   ├── pest-detection/ # Pest detection
-│   │   │   │   ├── drone/          # Drone imagery
-│   │   │   │   ├── farm-viz/       # 3D visualization
-│   │   │   │   └── field-quality/  # Field assessment
-│   │   │   ├── api/                # API routes (proxy)
-│   │   │   └── page.tsx            # Landing page
-│   │   │
-│   │   ├── components/
-│   │   │   ├── landing/            # Landing page sections
-│   │   │   ├── farm/               # 3D components
-│   │   │   ├── layout/             # Layout components
-│   │   │   └── ui/                 # Reusable UI
-│   │   │
-│   │   ├── store/                  # Zustand state management
-│   │   │   ├── farmStore.ts
-│   │   │   ├── onboardingStore.ts
-│   │   │   ├── farmVisualizationStore.ts
-│   │   │   └── languageStore.ts
-│   │   │
-│   │   ├── lib/                    # Utilities & API client
-│   │   └── types/                  # TypeScript types
-│   │
-│   ├── public/                     # Static assets
-│   ├── package.json
-│   ├── next.config.ts
-│   ├── tailwind.config.js
-│   └── tsconfig.json
+ai-smart-farming-platform/
+├── hackolympics-frontend/
+│   └── src/
+│       ├── app/dashboard/        # irrigation, fertilizer, pest-detection, drone, farm-viz, field-quality
+│       ├── components/farm/      # 3D scene: FarmScene, FarmGridInstanced, CameraController, InfoPanel
+│       ├── components/landing/   # Landing page sections
+│       ├── store/                # Zustand stores (farm, onboarding, visualisation, language)
+│       └── lib/                  # API client, Gemini helper, translations
 │
-└── hackolympics-backend/           # FastAPI Backend
-    ├── routes/
-    │   └── farm.py                 # Farm API endpoints
-    │
-    ├── models/
-    │   └── diseasemodel.py         # Gemini Vision prediction
-    │
-    ├── plantdisease/
-    │   ├── app.py                  # Gradio UI
-    │   └── inference_utils.py      # EfficientNetB1 inference
-    │
-    ├── db/
-    │   └── db.py                   # Supabase client
-    │
-    ├── data/
-    │   ├── sensor.json             # Latest sensor data
-    │   ├── moisture_data.csv       # Historical data
-    │   └── prediction_logs.csv     # Predictions
-    │
-    ├── main.py                     # FastAPI entry point
-    ├── schemas.py                  # Pydantic models
-    ├── ard.py                      # Arduino communication
-    ├── predict_endpoint.py         # Prediction endpoints
-    ├── xgb_irrigation_model.pkl    # XGBoost model
-    ├── karnataka_bph_only_model.pkl # Pest model
-    └── requirements.txt
+└── hackolympics-backend/
+    ├── main.py                   # FastAPI app: sensor ingest, irrigation prediction, farm routes
+    ├── routes/farm.py            # Farm creation, image upload, grid-wise disease insights
+    ├── models/diseasemodel.py    # Gemini Vision disease + remedy prediction
+    ├── plantdisease/             # EfficientNetB1 inference + Gradio demo app
+    ├── models/efficientnetb1_plant_final.weights.h5
+    ├── xgb_irrigation_model.pkl  # Irrigation model
+    ├── karnataka_bph_only_model.pkl  # Pest-risk model
+    ├── datacleaning.ipynb, pestmodel.ipynb   # Training notebooks
+    ├── karnataka_irrigation_dataset.csv, pest.csv
+    └── ard.py                    # Minimal Arduino serial reader
 ```
-
----
 
 ## 🚀 Getting Started
 
 ### Prerequisites
+- Node.js 20+
+- Python 3.10+
+- A [Google Gemini API key](https://aistudio.google.com/app/apikey)
+- A [Supabase](https://supabase.com) project (optional — farm/grid routes need it)
+- Arduino with a soil-moisture sensor (optional — sensor data can also be POSTed manually)
 
-- **Node.js 20+** and npm
-- **Python 3.8+**
-- **Git**
-- **Google Gemini API Key** ([Get it here](https://makersuite.google.com/app/apikey))
-- **Supabase Account** ([Sign up](https://supabase.com/))
-
-### Frontend Setup
+### 1. Backend
 
 ```bash
-# Clone the repository
-git clone <repository-url>
-cd hackolympic/hackolympics-frontend
+cd hackolympics-backend
+python -m venv .venv
+.venv\Scripts\activate          # Windows
+# source .venv/bin/activate     # macOS / Linux
 
-# Install dependencies
+pip install -r requirements.txt
+pip install tensorflow pyserial  # used by main.py, not yet in requirements.txt
+
+# create .env (see below), then:
+uvicorn main:app --reload --port 8000
+```
+
+Interactive API docs: **http://localhost:8000/docs**
+
+> The Arduino is expected on `COM6` at 9600 baud — change it in `main.py` for your machine. The server still runs if no board is connected.
+
+### 2. Frontend
+
+```bash
+cd hackolympics-frontend
 npm install
-
-# Configure environment variables
-cp .env.example .env.local
-# Edit .env.local and add your API keys
-
-# Start development server
+cp .env.example .env.local      # then fill in your keys
 npm run dev
 ```
 
-The frontend will be available at **http://localhost:3000**
+Open **http://localhost:3000**.
 
-### Backend Setup
+### 3. (Optional) Plant-disease demo UI
 
 ```bash
-# Navigate to backend directory
-cd hackolympic/hackolympics-backend
-
-# Create virtual environment
-python -m venv .venv
-
-# Activate virtual environment
-# Windows:
-.venv\Scripts\activate
-# Linux/Mac:
-source .venv/bin/activate
-
-# Install dependencies
+cd hackolympics-backend/plantdisease
 pip install -r requirements.txt
-
-# Configure environment variables
-# Create .env file and add:
-# - PUBLIC_SUPABASE_URL
-# - PUBLIC_SUPABASE_KEY
-# - GEMINI_API_KEY
-
-# Start FastAPI server
-uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+python app.py                   # Gradio interface for the EfficientNetB1 classifier
 ```
 
-The backend API will be available at **http://localhost:8000**
+## 🔑 Environment Variables
 
-API documentation: **http://localhost:8000/docs**
+**`hackolympics-backend/.env`**
 
----
+| Variable | Description |
+|---|---|
+| `GEMINI_API_KEY` | Google Gemini API key |
+| `PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `PUBLIC_SUPABASE_KEY` | Supabase anon key |
 
-## 📚 API Documentation
+**`hackolympics-frontend/.env.local`**
 
-### Farm Management Endpoints
+| Variable | Description |
+|---|---|
+| `NEXT_PUBLIC_API_BASE_URL` | Backend URL, e.g. `http://localhost:8000` |
+| `NEXT_PUBLIC_FASTAPI_URL` | Backend URL used by some pages (same value) |
+| `NEXT_PUBLIC_GEMINI_API_KEY` | Gemini key for client-side analysis |
+| `NEXT_PUBLIC_GEMINI_MODEL` | *(optional)* Gemini model name |
 
-#### Create Farm
-```http
-POST /api/farms
-Content-Type: application/json
+## 📡 API Reference
 
-{
-  "farm_id": "farm123",
-  "name": "Green Valley Farm",
-  "crop_type": "rice",
-  "size_acres": 10,
-  "length_m": 100,
-  "width_m": 100
-}
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/health` | Health check |
+| `GET` | `/sensor` | Latest soil-moisture / temperature / humidity reading |
+| `POST` | `/sensor` | Submit a sensor reading (triggers a new irrigation prediction) |
+| `GET` | `/predict` | Latest irrigation prediction (mm/day) |
+| `POST` | `/api/farms` | Create a farm (id, name, crop, size, dimensions) |
+| `POST` | `/api/farms/{farm_id}/upload-images` | Upload overview images |
+| `POST` | `/api/farms/{farm_id}/upload-leaf-grid` | Upload leaf images with grid positions → disease detection per grid |
+| `GET` | `/api/farms/{farm_id}/grids` | Grid-wise insights: disease, severity, fertilizer, irrigation, pesticide, remedy |
+
+Example sensor payload:
+
+```json
+{ "soil_moisture_percent": 45.2, "temperature": 28.5, "humidity": 65.0 }
 ```
 
-#### Upload Farm Images
-```http
-POST /api/farms/{farm_id}/upload-images
-Content-Type: multipart/form-data
+## 🧠 Models
 
-images: [file1, file2, ...]
-```
+| Model | File | Purpose |
+|---|---|---|
+| EfficientNetB1 (Keras) | `models/efficientnetb1_plant_final.weights.h5` | Leaf disease classification — pepper, potato and tomato, 15 classes ([`class_names.json`](hackolympics-backend/class_names.json)) |
+| XGBoost regressor | `xgb_irrigation_model.pkl` | Irrigation requirement from soil moisture + weather |
+| BPH risk model | `karnataka_bph_only_model.pkl` | Brown planthopper pest-risk prediction |
+| Gemini Vision | API | Open-ended disease diagnosis and remedy text |
 
-#### Upload Leaf Grid Images
-```http
-POST /api/farms/{farm_id}/upload-leaf-grid
-Content-Type: multipart/form-data
+Training notebooks: [`datacleaning.ipynb`](hackolympics-backend/datacleaning.ipynb) and [`pestmodel.ipynb`](hackolympics-backend/pestmodel.ipynb).
 
-files: [leaf1, leaf2, ...]
-grid_positions: {"0": [0, 0], "1": [0, 1], ...}
-```
+## 👥 Credits
 
-#### Get Grid Insights
-```http
-GET /api/farms/{farm_id}/grids
-
-Response:
-[
-  {
-    "grid_x": 0,
-    "grid_y": 0,
-    "disease_detected": true,
-    "disease_type": "Leaf Blight",
-    "severity": 0.75,
-    "fertilizer_req": "10kg NPK 15-15-15",
-    "irrigation_req": "20mm/day",
-    "pesticide_req": "Neem Oil",
-    "remedial_measures": "..."
-  }
-]
-```
-
-### Sensor & Prediction Endpoints
-
-#### Get Latest Sensor Data
-```http
-GET /sensor
-
-Response:
-{
-  "soil_moisture_percent": 45.2,
-  "temperature": 28.5,
-  "humidity": 65.0
-}
-```
-
-#### Submit Sensor Data
-```http
-POST /sensor
-Content-Type: application/json
-
-{
-  "soil_moisture_percent": 45.2,
-  "temperature": 28.5,
-  "humidity": 65.0
-}
-```
-
-#### Get Irrigation Prediction
-```http
-GET /predict
-
-Response:
-{
-  "predicted_irrigation_mm_day": 15.3,
-  "soil_moisture_percent": 45.2,
-  "temperature": 28.5
-}
-```
-
----
-
-## ⚙️ Environment Configuration
-
-### Frontend (.env.local)
-
-```env
-# API Configuration
-NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
-
-# Google Gemini API
-NEXT_PUBLIC_GEMINI_API_KEY=your_gemini_api_key_here
-```
-
-### Backend (.env)
-
-```env
-# Supabase Configuration
-PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-PUBLIC_SUPABASE_KEY=your_supabase_anon_key
-
-# AI Configuration
-GEMINI_API_KEY=your_gemini_api_key
-
-# Weather API (optional)
-WEATHER_API_KEY=your_weather_api_key
-```
-
-### Database Schema (Supabase)
-
-**Tables:**
-
-1. **farms**
-   - farm_id (TEXT, PK)
-   - name (TEXT)
-   - crop_type (TEXT)
-   - size_acres (FLOAT)
-   - length_m (FLOAT)
-   - width_m (FLOAT)
-
-2. **farm_images**
-   - id (UUID, PK)
-   - farm_id (TEXT, FK)
-   - image_url (TEXT)
-   - image_type (TEXT) - 'overview' or 'leaf'
-
-3. **farm_grid_insights**
-   - id (UUID, PK)
-   - farm_id (TEXT, FK)
-   - grid_x (INT)
-   - grid_y (INT)
-   - disease_detected (BOOLEAN)
-   - disease_type (TEXT)
-   - severity (FLOAT)
-   - fertilizer_req (TEXT)
-   - irrigation_req (TEXT)
-   - pesticide_req (TEXT)
-   - remedial_measures (TEXT)
-
-**Storage:**
-- **farm-images** bucket for image storage
-
----
-
-## 🚢 Deployment
-
-### Frontend Deployment (Vercel)
-
-```bash
-# Install Vercel CLI
-npm i -g vercel
-
-# Deploy
-cd hackolympics-frontend
-vercel --prod
-```
-
-Configure environment variables in Vercel dashboard.
-
-### Backend Deployment (Docker)
-
-```dockerfile
-FROM python:3.9-slim
-
-WORKDIR /app
-
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-
-COPY . .
-
-EXPOSE 8000
-
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
-```
-
-```bash
-# Build and run
-docker build -t agrismart-api .
-docker run -p 8000:8000 --env-file .env agrismart-api
-```
-
----
-
-## 🤝 Contributing
-
-We welcome contributions! Please follow these steps:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-### Development Guidelines
-
-- Follow existing code style and conventions
-- Write meaningful commit messages
-- Add tests for new features
-- Update documentation as needed
-- Ensure all tests pass before submitting PR
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-
-## 🙏 Acknowledgments
-
-- **Google Gemini** for AI vision capabilities
-- **Supabase** for database and storage
-- **Vercel** for Next.js hosting
-- **FastAPI** for modern Python web framework
-- **Three.js** community for 3D visualization tools
-- All contributors and supporters of this project
-
----
-
-## 📞 Support
-
-For issues, questions, or feature requests:
-- 🐛 [Report a Bug](issues)
-- 💡 [Request a Feature](issues)
-- 📧 Email: support@agrismart.ai (if applicable)
-
----
-
-## 🗺️ Roadmap
-
-- [ ] Weather forecasting integration
-- [ ] Automated irrigation control via IoT
-- [ ] Mobile app (React Native)
-- [ ] Marketplace for farm products
-- [ ] Multi-farm management dashboard
-- [ ] Advanced analytics and reporting
-- [ ] Integration with agricultural drones
-- [ ] Satellite imagery analysis
-
----
-
-<div align="center">
-  <p>Built with ❤️ for farmers worldwide</p>
-  <p>© 2024 AgriSmart AI. All rights reserved.</p>
-</div>
+Built at **Hackolympics 2026**.
